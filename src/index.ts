@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /** MCP-сервер: показывает только сервисы из конфига и вызывает их через thrift-rest-bridge. */
 import { readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';

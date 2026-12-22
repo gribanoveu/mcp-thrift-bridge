@@ -1,0 +1,56 @@
+# Тег vX.Y.Z (совпадает с version в package.json) → тесты, сборка и npm-пакет в GitHub Release.
+#
+# Установка пакета: npm install -g <url tarball из релиза>, после чего доступна команда
+# mcp-thrift-bridge. В npm-реестр не публикуется (package.json: private: true).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Версия package.json совпадает с тегом
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          node -e "const p=require('./package.json'); const v=process.env.GITHUB_REF_NAME.slice(1); if(p.version!==v){console.error('package.json', p.version, '!= tag', v); process.exit(1)}"
+      - run: npm run build
+      - run: npm pack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: mcp-thrift-bridge-*.tgz
+          if-no-files-found: error
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Повторный запуск безопасен: tarball перезаливается поверх существующего релиза.
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" mcp-thrift-bridge-*.tgz --clobber
