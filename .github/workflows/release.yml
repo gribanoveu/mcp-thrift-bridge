@@ -1,6 +1,6 @@
 # Тег vX.Y.Z (совпадает с version в package.json) → тесты, сборка, npm-пакет в GitHub Release и публикация в npm.
 #
-# Установка: npm install -g mcp-thrift-bridge (или npx -y mcp-thrift-bridge) либо
+# Установка: npx -y @gribanoveu/mcp-thrift-bridge либо
 # npm install -g <url tarball из релиза>. В npm публикуется через trusted publishing (OIDC),
 # staged: джоба ставит версию в очередь, мейнтейнер одобряет её с 2FA.
 name: release
@@ -45,7 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: package
-          path: mcp-thrift-bridge-*.tgz
+          path: gribanoveu-mcp-thrift-bridge-*.tgz
           if-no-files-found: error
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
@@ -54,7 +54,7 @@ jobs:
         # Повторный запуск безопасен: tarball перезаливается поверх существующего релиза.
         run: |
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" mcp-thrift-bridge-*.tgz --clobber
+          gh release upload "$GITHUB_REF_NAME" gribanoveu-mcp-thrift-bridge-*.tgz --clobber
 
   npm:
     # Trusted publishing по OIDC: секретов-токенов в репозитории нет, npm меняет личность

@@ -41,6 +41,12 @@ function loadConfig(path: string): Config {
   return parsed;
 }
 
+/** Версия пакета — из package.json рядом с dist/. */
+function packageVersion(): string {
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
+  return version;
+}
+
 /** Каталог моста, урезанный до сервисов с эндпоинтом из конфига. */
 async function visibleCatalog() {
   const catalog = await bridge.listServices();
@@ -82,7 +88,7 @@ function userDataSchema() {
 
 function createServer(): McpServer {
   const server = new McpServer(
-    { name: 'thrift-bridge', version: '0.2.0' },
+    { name: 'thrift-bridge', version: packageVersion() },
     {
       instructions:
         'Вызов thrift-сервисов через thrift-rest-bridge. ' +

@@ -1,79 +1,26 @@
-# mcp-thrift-bridge
+# @gribanoveu/mcp-thrift-bridge
 
 MCP-сервер (stdio, TypeScript) для вызова thrift-сервисов через
 [thrift-rest-bridge](https://github.com/artemy-osipov/thrift-rest-bridge) — JSON-мост над thrift.
 Модель видит **только** сервисы, у которых в `config.yaml` указан endpoint.
 
-## Установка
-
-Из npm (появляется команда `mcp-thrift-bridge`):
+## Запуск
 
 ```sh
-npm install -g mcp-thrift-bridge
-# или без установки:
-npx -y mcp-thrift-bridge --config config.yaml
-```
-
-Версия попадает в npm джобой `release` на каждый тег `vX.Y.Z` (trusted publishing через GitHub
-Actions, staged: версия ждёт одобрения мейнтейнером с 2FA).
-
-Запасной вариант — tarball из
-[Releases](https://github.com/gribanoveu/mcp-thrift-bridge/releases):
-
-```sh
-npm install -g https://github.com/gribanoveu/mcp-thrift-bridge/releases/download/v0.2.1/mcp-thrift-bridge-0.2.1.tgz
-```
-
-Или из исходников:
-
-```sh
-git clone https://github.com/gribanoveu/mcp-thrift-bridge.git
-cd mcp-thrift-bridge
-npm install && npm run build
-node dist/index.js --config config.yaml     # или MCP_THRIFT_CONFIG=... node dist/index.js
+npx -y @gribanoveu/mcp-thrift-bridge --config /абсолютный/путь/config.yaml
 ```
 
 ## Подключение в MCP-клиенте
 
 Сервер работает по stdio: клиент запускает его подпроцессом. Нужен только путь к вашему `config.yaml`
-(его формат — ниже). Пример для `.mcp.json` из npm (без установки):
+(его формат — ниже). Пример для `.mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "thrift-bridge": {
       "command": "npx",
-      "args": ["-y", "mcp-thrift-bridge", "--config", "/абсолютный/путь/config.yaml"]
-    }
-  }
-}
-```
-
-С установленным пакетом:
-
-```json
-{
-  "mcpServers": {
-    "thrift-bridge": {
-      "command": "mcp-thrift-bridge",
-      "args": ["--config", "/абсолютный/путь/config.yaml"]
-    }
-  }
-}
-```
-
-Если запускаете из исходников — командой `node` с путём до `dist/index.js`:
-
-```json
-{
-  "mcpServers": {
-    "thrift-bridge": {
-      "command": "node",
-      "args": [
-        "/абсолютный/путь/mcp-thrift-bridge/dist/index.js",
-        "--config",
-        "/абсолютный/путь/mcp-thrift-bridge/config.yaml"
-      ]
+      "args": ["-y", "@gribanoveu/mcp-thrift-bridge", "--config", "/абсолютный/путь/config.yaml"]
     }
   }
 }
@@ -85,7 +32,8 @@ node dist/index.js --config config.yaml     # или MCP_THRIFT_CONFIG=... node 
 {
   "mcpServers": {
     "thrift-bridge": {
-      "command": "mcp-thrift-bridge",
+      "command": "npx",
+      "args": ["-y", "@gribanoveu/mcp-thrift-bridge"],
       "env": { "MCP_THRIFT_CONFIG": "/абсолютный/путь/config.yaml" }
     }
   }
