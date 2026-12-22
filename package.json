@@ -1,0 +1,40 @@
+{
+  "name": "mcp-thrift-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "MCP-сервер для вызова thrift-сервисов через thrift-rest-bridge",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "thrift",
+    "thrift-rest-bridge"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gribanoveu/mcp-thrift-bridge.git"
+  },
+  "homepage": "https://github.com/gribanoveu/mcp-thrift-bridge",
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module",
+  "bin": {
+    "mcp-thrift-bridge": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node dist/logic.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

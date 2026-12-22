@@ -1,0 +1,24 @@
+# Пример конфига mcp-thrift-bridge.
+# Скопируйте в config.yaml (он в .gitignore) и укажите свой мост, userData и сервисы.
+# Сервисы, которых нет в services, модели недоступны.
+
+bridge:
+  # сервис, который отдаёт GET /services и проксирует вызовы (thrift-rest-bridge)
+  url: https://thrift-bridge.example.com/api/thrift-rest-bridge-api
+  timeoutMs: 30000
+
+# Поля userData: строка — подставляется автоматически, null — модель должна указать сама.
+# Вызов из-за отсутствующих полей не блокируется: требует ли поле сервис, решает его схема.
+userData:
+  id: null
+  authorizedApplicationId: mcp
+  projectId: my-project
+  customerId: null
+
+# FQCN сервиса (с .Client или без) -> endpoint thrift.
+# Путь не всегда /tapi: встречаются /tapi/v2, /accounts, /org-api, /tapi/currentTime.
+services:
+  com.example.thrift.tax.TaxApiService:
+    endpoint: https://thrift-bridge.example.com/tax-api/tapi
+  com.example.thrift.time.TimeService:
+    endpoint: https://thrift-bridge.example.com/time-service/tapi/currentTime
