@@ -21,7 +21,7 @@ Actions, staged: версия ждёт одобрения мейнтейнеро
 [Releases](https://github.com/gribanoveu/mcp-thrift-bridge/releases):
 
 ```sh
-npm install -g https://github.com/gribanoveu/mcp-thrift-bridge/releases/download/v0.2.0/mcp-thrift-bridge-0.2.0.tgz
+npm install -g https://github.com/gribanoveu/mcp-thrift-bridge/releases/download/v0.2.1/mcp-thrift-bridge-0.2.1.tgz
 ```
 
 Или из исходников:

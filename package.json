@@ -1,6 +1,6 @@
 {
   "name": "mcp-thrift-bridge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "license": "MIT",
   "description": "MCP-сервер для вызова thrift-сервисов через thrift-rest-bridge",
   "keywords": [
