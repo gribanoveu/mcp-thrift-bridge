@@ -1,4 +1,4 @@
-/** Чистая логика: идентификаторы сервисов, слияние userData, фильтр каталога, read/write. */
+/** Чистая логика: идентификаторы сервисов, слияние userData, фильтр каталога. */
 import type { NetworkInterfaceInfo } from 'node:os';
 
 export interface BridgeService {
@@ -14,21 +14,13 @@ export interface BridgeConfig {
   timeoutMs?: number;
 }
 
-export type Kind = 'read' | 'write';
-
-/** Описание сервиса в конфиге: строкой (endpoint) или объектом с kind/operations. */
+/** Описание сервиса в конфиге: строкой (endpoint) или объектом с endpoint. */
 export type ServiceConfig = string | {
   endpoint: string;
-  /** по умолчанию read: пока kind не размечен, сервис можно вызывать */
-  kind?: Kind;
-  /** переопределение kind для отдельных операций: { save: write } */
-  operations?: Record<string, Kind>;
 };
 
 export interface ServiceEntry {
   endpoint: string;
-  kind: Kind;
-  operations: Record<string, Kind>;
 }
 
 /** Поля userData в config.yaml: значение — строка или null («модель обязана указать»). */
@@ -49,11 +41,9 @@ export type UserDataKey = (typeof USER_DATA_KEYS)[number];
 
 export interface Config {
   bridge: BridgeConfig;
-  /** FQCN сервиса (можно с .Client) → endpoint или { endpoint, kind, operations } */
+  /** FQCN сервиса (можно с .Client) → endpoint или { endpoint } */
   services: Record<string, ServiceConfig>;
   userData?: UserDataConfig;
-  /** разрешить вызов операций с kind: write (по умолчанию нет) */
-  allowWrites?: boolean;
 }
 
 /** Сравнение конфига и каталога идёт по имени без суффикса .Client. */
@@ -62,23 +52,15 @@ export const baseServiceId = (name: string): string => name.replace(/\.Client$/,
 /** Мост принимает только полные id с .Client. */
 export const bridgeServiceId = (name: string): string => `${baseServiceId(name)}.Client`;
 
-/** Нормализует конфиг: ключи без .Client, строковый endpoint → объект с kind */
+/** Нормализует конфиг: ключи без .Client, строковый endpoint → объект */
 export function normalizeServices(services: Record<string, ServiceConfig>): Record<string, ServiceEntry> {
   const entries: Record<string, ServiceEntry> = {};
   for (const [name, value] of Object.entries(services ?? {})) {
     const parsed = typeof value === 'string' ? { endpoint: value } : value;
-    entries[baseServiceId(name)] = {
-      endpoint: parsed.endpoint,
-      kind: parsed.kind ?? 'read',
-      operations: parsed.operations ?? {},
-    };
+    entries[baseServiceId(name)] = { endpoint: parsed.endpoint };
   }
   return entries;
 }
-
-/** kind операции: переопределение из operations, иначе kind сервиса. */
-export const operationKind = (service: ServiceEntry, operation: string): Kind =>
-  service.operations[operation] ?? service.kind;
 
 /** Поля userData, которые в конфиге null — модель должна указать их в вызове. */
 export const requiredUserDataFields = (config: UserDataConfig | undefined): UserDataKey[] =>

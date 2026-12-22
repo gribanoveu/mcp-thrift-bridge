@@ -11,7 +11,7 @@ MCP-сервер (stdio, TypeScript) для вызова thrift-сервисов
 появляется команда `mcp-thrift-bridge`:
 
 ```sh
-npm install -g https://github.com/gribanoveu/mcp-thrift-bridge/releases/download/v0.1.0/mcp-thrift-bridge-0.1.0.tgz
+npm install -g https://github.com/gribanoveu/mcp-thrift-bridge/releases/download/v0.2.0/mcp-thrift-bridge-0.2.0.tgz
 ```
 
 В npm-реестр пакет не публикуется (`private: true`).
@@ -94,17 +94,12 @@ services:                       # FQCN (с .Client или без) -> endpoint th
 (`TaxApiService: http://...`). Путь не всегда `/tapi` — бывает `/tapi/v2`, `/accounts`,
 `/org-api`, `/tapi/currentTime`.
 
-`kind` (`read` | `write`) и `allowWrites` поддержаны, но пока не размечены: без `kind`
-операция считается `read` и вызывается. Когда разметим — `kind: write` будет запрещён
-при `allowWrites: false` (по умолчанию), а `operations: { save: write }` переопределит
-`kind` отдельных операций.
-
 ## Инструменты
 
 | Инструмент | Что делает |
 | --- | --- |
-| `list_services(filter?)` | сервисы из конфига, их операции, `kind` и `allowed` |
-| `describe_operation(service, operation)` | шаблон аргументов, `kind`, `needsUserData` и подсказка по userData |
+| `list_services(filter?)` | сервисы из конфига и их операции |
+| `describe_operation(service, operation)` | шаблон аргументов, `needsUserData` и подсказка по userData |
 | `call_operation(service, operation, userData?, args?)` | вызов (`POST .../operations/{op}`), endpoint берётся из конфига |
 
 ## userData

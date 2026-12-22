@@ -17,7 +17,6 @@ import {
   localIp,
   missingInCatalog,
   normalizeServices,
-  operationKind,
   requiredUserDataFields,
   templateTakesUserData,
   userDataInputFields,
@@ -30,11 +29,6 @@ const config = loadConfig(configPath);
 const bridge = new BridgeClient(config.bridge.url, config.bridge.timeoutMs);
 const services = normalizeServices(config.services);
 const clientIp = localIp(networkInterfaces());
-const allowWrites = config.allowWrites === true;
-/** Есть ли в конфиге хотя бы одна write-операция: пока их нет, про kind/allowWrites не говорим. */
-const hasWrites = Object.values(services).some(
-  (entry) => entry.kind === 'write' || Object.values(entry.operations).includes('write'),
-);
 const requiredFields = requiredUserDataFields(config.userData);
 const userDataFields = userDataInputFields(config.userData);
 
@@ -96,21 +90,14 @@ function createServer(): McpServer {
           ? `В userData указывайте ${requiredFields.join(', ')} если требует схема вызова — они определяют, под каким клиентом `
           : 'В userData поля определяют, под каким клиентом ') +
         'выполнится запрос; значения подставляются автоматически через config.yaml если указаны там, ' +
-        'если нет, то нужно уточнить их, остальные поля в userData заполнятся автоматически.' +
-        (hasWrites
-          ? allowWrites
-            ? ' Запись разрешена.'
-            : ' Операции с kind: write запрещены (allowWrites не включён).'
-          : ''),
+        'если нет, то нужно уточнить их, остальные поля в userData заполнятся автоматически.',
     },
   );
 
   server.registerTool(
     'list_services',
     {
-      description:
-        'Список разрешённых thrift-сервисов (только с эндпоинтом в конфиге) и их операций' +
-        (hasWrites ? ' с kind (read — можно вызывать, write — запрещено, пока в config.yaml не включён allowWrites)' : ''),
+      description: 'Список разрешённых thrift-сервисов (только с эндпоинтом в конфиге) и их операций',
       inputSchema: z.object({ filter: z.string().optional().describe('Подстрока имени сервиса или операции') }),
     },
     async ({ filter }) => {
@@ -122,13 +109,9 @@ function createServer(): McpServer {
           return {
             service: baseServiceId(service.id),
             endpoint: entry.endpoint,
-            kind: entry.kind,
             operations: service.operations
-              .map((operation) => {
-                const kind = operationKind(entry, operation.name);
-                return { name: operation.name, kind, allowed: kind === 'read' || allowWrites };
-              })
-              .filter((operation) => !needle || `${service.name} ${operation.name}`.toLowerCase().includes(needle)),
+              .map((operation) => operation.name)
+              .filter((name) => !needle || `${service.name} ${name}`.toLowerCase().includes(needle)),
           };
         })
         .filter((row) => row.operations.length > 0);
@@ -152,7 +135,6 @@ function createServer(): McpServer {
       if (!entry) return fail(`Сервис ${name} не указан в конфиге — вызов запрещён`);
       const template = await bridge.template(name, operation);
       return text({
-        kind: operationKind(entry, operation),
         needsUserData: templateTakesUserData(template),
         userData: userDataHint(),
         args: template,
@@ -165,8 +147,7 @@ function createServer(): McpServer {
     {
       description:
         'Вызов thrift-операции. endpoint берётся из конфига; userData подставляется, только если операция его принимает. ' +
-        (requiredFields.length > 0 ? `Если сервис требует, укажите в userData: ${requiredFields.join(', ')}. ` : '') +
-        (hasWrites && !allowWrites ? 'Операции с kind: write запрещены, если в config.yaml не включён allowWrites' : ''),
+        (requiredFields.length > 0 ? `Если сервис требует, укажите в userData: ${requiredFields.join(', ')}. ` : ''),
       inputSchema: z.object({
         service: z.string().describe('FQCN сервиса из list_services'),
         operation: z.string(),
@@ -178,10 +159,6 @@ function createServer(): McpServer {
       const name = baseServiceId(service);
       const entry = services[name];
       if (!entry) return fail(`Сервис ${name} не указан в конфиге — вызов запрещён`);
-      const kind = operationKind(entry, operation);
-      if (kind === 'write' && !allowWrites) {
-        return fail(`Операция ${name}.${operation} имеет kind: write. Включите allowWrites: true в config.yaml, если она нужна`);
-      }
       const template = await bridge.template(name, operation);
       const body: Record<string, unknown> = { ...args };
       if (templateTakesUserData(template)) {
@@ -197,6 +174,6 @@ function createServer(): McpServer {
 serveStdio(createServer);
 console.error(
   `thrift-bridge MCP: мост ${config.bridge.url}, сервисов ${Object.keys(services).length}, ` +
-    `write ${allowWrites ? 'разрешён' : 'запрещён'}, ip ${clientIp ?? '10.0.0.0'}, ` +
+    `ip ${clientIp ?? '10.0.0.0'}, ` +
     `userData ожидаются от модели: ${requiredFields.join(', ') || 'нет'}`,
 );

@@ -59,7 +59,7 @@ try {
   const first = services[0];
   if (!first) throw new Error(`в ${config} нет сервисов, доступных через мост`);
 
-  const tpl = await call('describe_operation', { service: first.service, operation: first.operations[0].name });
+  const tpl = await call('describe_operation', { service: first.service, operation: first.operations[0] });
   console.log('describe_operation:', tpl.text.slice(0, 400));
 
   // Сервис вне конфига должен быть отклонён.

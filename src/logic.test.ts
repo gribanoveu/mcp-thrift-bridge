@@ -8,7 +8,6 @@ import {
   localIp,
   missingInCatalog,
   normalizeServices,
-  operationKind,
   requiredUserDataFields,
   templateTakesUserData,
   userDataInputFields,
@@ -17,15 +16,13 @@ import {
 assert.equal(baseServiceId('com.example.thrift.tax.TaxApiService.Client'), 'com.example.thrift.tax.TaxApiService');
 assert.equal(bridgeServiceId('com.example.thrift.tax.TaxApiService'), 'com.example.thrift.tax.TaxApiService.Client');
 
-// kind: без kind или строкой — read; объект → свой kind, операции переопределяют kind сервиса.
+// сервис описывается строкой или объектом с endpoint; ключи нормализуются без .Client.
 const services = normalizeServices({
   'a.B.Client': 'http://b/tapi',
-  'a.C': { endpoint: 'http://c/tapi', kind: 'read', operations: { save: 'write' } },
+  'a.C': { endpoint: 'http://c/tapi' },
 });
-assert.equal(services['a.B'].kind, 'read');
-assert.equal(services['a.C'].kind, 'read');
-assert.equal(operationKind(services['a.C'], 'find'), 'read');
-assert.equal(operationKind(services['a.C'], 'save'), 'write');
+assert.equal(services['a.B'].endpoint, 'http://b/tapi');
+assert.equal(services['a.C'].endpoint, 'http://c/tapi');
 
 const catalog = [
   { id: 'a.B.Client', name: 'B', operations: [{ name: 'op' }] },
